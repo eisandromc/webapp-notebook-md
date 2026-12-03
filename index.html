@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1747e8">
+  <meta name="description" content="MData — editor Markdown local-first">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; worker-src 'self'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/styles.css">
+  <title>MData — conhecimento local conectado</title>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Ir para o conteúdo</a>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#workspace" data-route="workspace" aria-label="MData, abrir editor">
+        <svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><path d="M3 27V7l10 13L23 5l9 16 9-12"/><circle cx="3" cy="27" r="3"/><circle cx="3" cy="7" r="3"/><circle cx="13" cy="20" r="3"/><circle cx="23" cy="5" r="3"/><circle cx="32" cy="21" r="3"/><circle cx="41" cy="9" r="3"/></svg>
+        <span>MData</span>
+      </a>
+      <label class="global-search">
+        <span class="sr-only">Buscar no cofre</span>
+        <span aria-hidden="true">⌕</span>
+        <input id="globalSearch" type="search" placeholder="Pesquisar notas e conteúdos…" autocomplete="off">
+      </label>
+      <div class="top-actions">
+        <span class="local-badge"><i></i><span>Local</span></span>
+        <span id="saveState" class="save-state" role="status" aria-live="polite">Salvo</span>
+        <button class="button primary desktop-action" data-action="new-note">＋ Novo arquivo</button>
+        <button class="button secondary desktop-action" data-action="new-folder">＋ Nova pasta</button>
+        <button class="icon-button" data-route="settings" aria-label="Abrir ajustes">⚙</button>
+      </div>
+    </header>
+
+    <aside class="side-nav" aria-label="Navegação principal">
+      <button class="nav-item active" data-route="workspace"><span>✎</span><b>Editor</b></button>
+      <button class="nav-item" data-route="search"><span>⌕</span><b>Busca</b></button>
+      <button class="nav-item" data-route="graph"><span>⌘</span><b>Grafo</b></button>
+      <button class="nav-item" data-route="files"><span>□</span><b>Arquivos</b></button>
+    </aside>
+
+    <main id="mainContent" class="main-content" tabindex="-1">
+      <section id="view-workspace" class="view active" data-view="workspace" aria-labelledby="workspaceTitle">
+        <h1 id="workspaceTitle" class="sr-only">Editor Markdown</h1>
+        <div class="mobile-tabs" role="tablist" aria-label="Editor e visualização">
+          <button role="tab" aria-selected="true" data-mobile-pane="editor">Editar</button>
+          <button role="tab" aria-selected="false" data-mobile-pane="preview">Visualizar</button>
+        </div>
+        <div class="workspace-grid">
+          <section class="panel editor-panel active-mobile" data-pane="editor" aria-label="Editor Markdown">
+            <header class="panel-header">
+              <div><strong>Editor Markdown</strong><span id="currentNoteName" class="panel-subtitle">Carregando…</span></div>
+              <div class="panel-actions"><button class="icon-button" data-action="download-note" aria-label="Baixar nota">⇩</button><button class="icon-button" data-action="note-menu" aria-label="Ações da nota">•••</button></div>
+            </header>
+            <div class="format-toolbar" aria-label="Formatação Markdown">
+              <button data-format="h1">H1</button><button data-format="h2">H2</button><button data-format="bold"><b>B</b></button><button data-format="italic"><i>I</i></button><button data-format="list">• Lista</button><button data-format="task">☐ Tarefa</button><button data-format="link">↗ Link</button><button data-format="image">▧ Imagem</button>
+            </div>
+            <textarea id="markdownEditor" spellcheck="true" aria-label="Conteúdo Markdown"></textarea>
+          </section>
+
+          <section class="panel preview-panel" data-pane="preview" aria-label="Visualizador Markdown">
+            <header class="panel-header"><div><strong>Visualizador</strong><span class="panel-subtitle">Atualização ao vivo</span></div><button class="icon-button" data-action="fullscreen-preview" aria-label="Expandir visualização">⛶</button></header>
+            <article id="markdownPreview" class="markdown-preview" tabindex="0"></article>
+            <div class="speech-player">
+              <button id="speechPlay" class="speech-main" aria-label="Iniciar ou pausar leitura">▶</button>
+              <div><strong id="speechStatus">Leitura por voz</strong><small id="speechVoiceLabel">Voz do sistema</small></div>
+              <input id="speechRateQuick" type="range" min="0.5" max="2" step="0.1" value="1" aria-label="Velocidade da leitura">
+              <button id="speechStop" class="icon-button" aria-label="Parar leitura">■</button>
+            </div>
+          </section>
+
+          <aside class="panel explorer-panel" aria-label="Arquivos do cofre">
+            <header class="panel-header"><div><strong>Arquivos</strong><span class="panel-subtitle" id="vaultCount">0 notas</span></div><button class="icon-button" data-action="new-menu" aria-label="Criar arquivo ou pasta">＋</button></header>
+            <div class="explorer-search"><input id="explorerFilter" type="search" placeholder="Filtrar arquivos…" aria-label="Filtrar arquivos"></div>
+            <div id="explorerTree" class="explorer-tree" role="tree"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="view-search" class="view page-view" data-view="search" aria-labelledby="searchTitle">
+        <header class="page-header"><div><p class="eyebrow">Conhecimento local</p><h1 id="searchTitle">Busca contextual</h1><p>Encontre termos em nomes, conteúdo, tags e conexões.</p></div><span id="searchResultCount" class="count-badge">0 resultados</span></header>
+        <div class="search-page-bar"><input id="searchPageInput" type="search" placeholder="Digite um termo…" aria-label="Termo de busca"><button class="button primary" id="searchPageButton">Buscar</button></div>
+        <div class="filter-row" aria-label="Filtros"><button class="filter-chip active" data-search-filter="all">Tudo</button><button class="filter-chip" data-search-filter="title">Título</button><button class="filter-chip" data-search-filter="content">Conteúdo</button><button class="filter-chip" data-search-filter="tags">Tags</button></div>
+        <div id="searchResults" class="search-results"></div>
+      </section>
+
+      <section id="view-graph" class="view page-view graph-view" data-view="graph" aria-labelledby="graphTitle">
+        <header class="page-header"><div><p class="eyebrow">Relações explícitas</p><h1 id="graphTitle">Grafo de conhecimento</h1><p>Wikilinks e tags compartilhadas, calculados no dispositivo.</p></div><div class="graph-actions"><button class="button subtle" id="graphFit">Centralizar</button><button class="button subtle" id="graphListToggle">Ver lista</button></div></header>
+        <div class="graph-layout">
+          <div class="graph-canvas-wrap"><svg id="graphCanvas" class="graph-canvas" viewBox="0 0 900 580" role="img" aria-label="Grafo de relações entre notas"></svg><div class="graph-legend"><span><i class="solid"></i>Wikilink</span><span><i class="dashed"></i>Tag compartilhada</span></div></div>
+          <aside id="graphDetails" class="graph-details"><h2>Selecione um nó</h2><p>Os detalhes da nota e suas conexões aparecerão aqui.</p></aside>
+        </div>
+        <div id="graphList" class="graph-list" hidden></div>
+      </section>
+
+      <section id="view-files" class="view page-view" data-view="files" aria-labelledby="filesTitle">
+        <header class="page-header"><div><p class="eyebrow">Cofre interno</p><h1 id="filesTitle">Arquivos do cofre</h1><p>Organize notas, pastas, imagens e backups.</p></div><div class="page-actions"><button class="button primary" data-action="new-note">Novo arquivo</button><button class="button secondary" data-action="new-folder">Nova pasta</button></div></header>
+        <div class="file-toolbar"><button class="button subtle" data-action="import">⇩ Importar</button><button class="button subtle" data-action="import-folder">⇩ Importar pasta</button><button class="button subtle" data-action="export-vault">⇧ Backup</button><input id="fileSearch" type="search" placeholder="Filtrar…" aria-label="Filtrar arquivos"></div>
+        <div class="file-manager"><aside id="folderList" class="folder-list" aria-label="Pastas"></aside><div id="fileList" class="file-list" aria-live="polite"></div></div>
+      </section>
+
+      <section id="view-settings" class="view page-view" data-view="settings" aria-labelledby="settingsTitle">
+        <header class="page-header"><div><p class="eyebrow">Preferências locais</p><h1 id="settingsTitle">Ajustes</h1><p>Nenhuma configuração é enviada pelo MData.</p></div></header>
+        <div class="settings-grid">
+          <section class="settings-card"><h2>Leitura por voz</h2><label>Voz<select id="voiceSelect"><option value="">Voz padrão do sistema</option></select></label><label>Velocidade<div class="range-line"><input id="speechRate" type="range" min="0.5" max="2" step="0.1" value="1"><output id="speechRateOutput">1,0×</output></div></label><label>Tom<div class="range-line"><input id="speechPitch" type="range" min="0.5" max="2" step="0.1" value="1"><output id="speechPitchOutput">1,0</output></div></label></section>
+          <section class="settings-card"><h2>Editor</h2><label class="switch-line"><span>Salvamento automático<small>Após 500 ms sem digitação</small></span><input id="autosaveToggle" type="checkbox" checked></label><label class="switch-line"><span>Quebra de linha<small>Ajusta texto à largura do painel</small></span><input id="wrapToggle" type="checkbox" checked></label><label class="switch-line"><span>Movimento reduzido<small>Desativa transições não essenciais</small></span><input id="motionToggle" type="checkbox"></label></section>
+          <section class="settings-card privacy-card"><h2>Privacidade e armazenamento</h2><p><strong>Processamento local.</strong> O MData não possui backend, analytics ou telemetria. A síntese de voz depende das vozes oferecidas pelo navegador e pelo sistema operacional.</p><div id="storageEstimate" class="storage-meter">Calculando armazenamento…</div><button class="button subtle" data-action="export-vault">Criar backup agora</button></section>
+          <section class="settings-card"><h2>Lixeira</h2><p id="trashSummary">Nenhum item na lixeira.</p><div id="trashList" class="trash-list"></div></section>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab" data-action="new-menu" aria-label="Criar novo item">＋</button>
+    <nav class="bottom-nav" aria-label="Navegação móvel">
+      <button class="active" data-route="workspace"><span>✎</span>Editor</button>
+      <button data-route="search"><span>⌕</span>Busca</button>
+      <button data-route="graph"><span>⌘</span>Grafo</button>
+      <button data-route="files"><span>□</span>Arquivos</button>
+    </nav>
+  </div>
+
+  <dialog id="createDialog" class="dialog">
+    <form method="dialog" id="createForm">
+      <header><div><p class="eyebrow">Cofre MData</p><h2>Criar novo item</h2></div><button value="cancel" class="icon-button" aria-label="Fechar">×</button></header>
+      <div class="type-tabs" role="tablist"><button type="button" class="active" data-create-type="note">Arquivo Markdown</button><button type="button" data-create-type="folder">Pasta</button></div>
+      <label>Nome<input id="createName" name="name" required maxlength="80" autocomplete="off"><small id="createHint">A extensão .md será adicionada automaticamente.</small></label>
+      <label>Local<select id="createFolder" name="folder"></select></label>
+      <div class="dialog-actions"><button value="cancel" class="button subtle">Cancelar</button><button id="createSubmit" value="default" class="button primary">Criar arquivo</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="itemDialog" class="dialog compact-dialog">
+    <form method="dialog" id="itemForm">
+      <header><h2 id="itemDialogTitle">Ações</h2><button value="cancel" class="icon-button" aria-label="Fechar">×</button></header>
+      <div id="itemActions" class="action-list"></div>
+    </form>
+  </dialog>
+
+  <input id="importInput" type="file" accept=".md,.markdown,image/png,image/jpeg,image/webp,image/gif,.json" multiple hidden>
+  <input id="folderInput" type="file" accept=".md,.markdown,image/png,image/jpeg,image/webp,image/gif" webkitdirectory multiple hidden>
+  <input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"><span></span><button hidden>Desfazer</button></div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

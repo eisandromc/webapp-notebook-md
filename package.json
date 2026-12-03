@@ -1,0 +1,11 @@
+{
+  "name": "mdata",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node --check src/app.js && node --check src/db.js && node --check src/markdown.js && node --check src/graph.js"
+  }
+}

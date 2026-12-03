@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">MData</title>
+  <rect width="512" height="512" rx="112" fill="#fbf8f4"/>
+  <path d="M74 374V142l111 143 91-178 91 178 71-113" fill="none" stroke="#1747e8" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#6e44ff">
+    <circle cx="74" cy="374" r="31"/><circle cx="74" cy="142" r="31"/><circle cx="185" cy="285" r="31"/><circle cx="276" cy="107" r="31"/><circle cx="367" cy="285" r="31"/><circle cx="438" cy="172" r="31"/>
+  </g>
+</svg>
